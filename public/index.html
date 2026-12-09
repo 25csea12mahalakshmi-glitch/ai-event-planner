@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Event Planner · The Agent Trio</title>
+  <meta name="description" content="Three AI agents — Mastermind, Workhorse and Devil's Advocate — plan, check and fix your event schedule, budget split and checklist." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◆</span>
+      <div>
+        <h1>AI Event Planner</h1>
+        <p>The Agent Trio · plan → build → challenge → fix</p>
+      </div>
+    </div>
+    <span id="mode-badge" class="mode-badge" title="Server mode">checking…</span>
+  </header>
+
+  <main class="layout">
+    <!-- ───────────── Input ───────────── -->
+    <section class="panel form-panel" aria-labelledby="form-title">
+      <h2 id="form-title">Your event</h2>
+      <div class="examples" aria-label="Fill with an example">
+        <span>Try:</span>
+        <button type="button" class="chip" data-example="fest">College fest</button>
+        <button type="button" class="chip" data-example="workshop">Workshop</button>
+        <button type="button" class="chip" data-example="birthday">Birthday party</button>
+      </div>
+
+      <form id="plan-form" novalidate>
+        <label class="field">
+          <span>Event type <b aria-hidden="true">*</b></span>
+          <input name="eventType" list="event-types" required maxlength="60" placeholder="e.g. College fest" />
+          <datalist id="event-types">
+            <option value="College fest"></option>
+            <option value="Workshop"></option>
+            <option value="Birthday party"></option>
+            <option value="Conference"></option>
+            <option value="Wedding reception"></option>
+            <option value="Hackathon"></option>
+          </datalist>
+        </label>
+
+        <label class="field">
+          <span>Event name</span>
+          <input name="eventName" maxlength="80" placeholder="Optional, e.g. Techno Fiesta 2027" />
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span>Date <b aria-hidden="true">*</b></span>
+            <input name="date" type="date" required />
+          </label>
+          <label class="field">
+            <span>Start time</span>
+            <input name="startTime" type="time" value="10:00" />
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field grow">
+            <span>Budget <b aria-hidden="true">*</b></span>
+            <input name="budget" type="number" min="100" step="1" required inputmode="numeric" placeholder="50000" />
+          </label>
+          <label class="field">
+            <span>Currency</span>
+            <select name="currency">
+              <option value="INR" selected>INR ₹</option>
+              <option value="USD">USD $</option>
+              <option value="EUR">EUR €</option>
+              <option value="GBP">GBP £</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Number of guests <b aria-hidden="true">*</b></span>
+          <input name="guests" type="number" min="1" step="1" required inputmode="numeric" placeholder="150" />
+        </label>
+
+        <label class="field">
+          <span>Location</span>
+          <input name="location" maxlength="80" placeholder="Optional, e.g. Madurai, college auditorium" />
+        </label>
+
+        <label class="field">
+          <span>Anything else?</span>
+          <textarea name="notes" rows="3" maxlength="500" placeholder="Optional: themes, must-haves, constraints…"></textarea>
+        </label>
+
+        <div id="form-errors" class="form-errors" role="alert" hidden></div>
+
+        <button id="submit-btn" class="primary" type="submit">
+          <span class="btn-label">Plan my event</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ───────────── Agents ───────────── -->
+    <section class="panel team-panel" aria-labelledby="team-title">
+      <h2 id="team-title">The team</h2>
+      <div class="agents">
+        <article class="agent" data-agent="mastermind">
+          <div class="avatar" aria-hidden="true">🧠</div>
+          <div>
+            <h3>Mastermind</h3>
+            <p>Breaks the task into steps and assigns them</p>
+          </div>
+          <span class="state" data-state="idle">idle</span>
+        </article>
+        <article class="agent" data-agent="workhorse">
+          <div class="avatar" aria-hidden="true">🛠️</div>
+          <div>
+            <h3>Workhorse</h3>
+            <p>Completes each step</p>
+          </div>
+          <span class="state" data-state="idle">idle</span>
+        </article>
+        <article class="agent" data-agent="devil">
+          <div class="avatar" aria-hidden="true">😈</div>
+          <div>
+            <h3>Devil's Advocate</h3>
+            <p>Checks for mistakes and risks, sends work back</p>
+          </div>
+          <span class="state" data-state="idle">idle</span>
+        </article>
+      </div>
+
+      <h3 class="log-title">Team room</h3>
+      <ol id="log" class="log" aria-live="polite">
+        <li class="log-empty">Fill in your event and press <strong>Plan my event</strong>. You'll see the agents talk to each other here.</li>
+      </ol>
+    </section>
+
+    <!-- ───────────── Results ───────────── -->
+    <section id="results" class="panel results" aria-labelledby="results-title" hidden>
+      <div class="results-head">
+        <div>
+          <h2 id="results-title">Your plan</h2>
+          <p id="plan-summary" class="muted"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost" id="dl-md">Download .md</button>
+          <button type="button" class="ghost" id="dl-json">Download .json</button>
+          <button type="button" class="ghost" id="print">Print</button>
+        </div>
+      </div>
+
+      <div id="stats" class="stats"></div>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="schedule">Schedule</button>
+        <button role="tab" aria-selected="false" data-tab="budget">Budget split</button>
+        <button role="tab" aria-selected="false" data-tab="checklist">Checklist</button>
+        <button role="tab" aria-selected="false" data-tab="review">Review report</button>
+      </div>
+
+      <div class="tab-panel" data-panel="schedule" role="tabpanel"></div>
+      <div class="tab-panel" data-panel="budget" role="tabpanel" hidden></div>
+      <div class="tab-panel" data-panel="checklist" role="tabpanel" hidden></div>
+      <div class="tab-panel" data-panel="review" role="tabpanel" hidden></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Built for <strong>PromptWars × Syntax Squad</strong> · Mastermind, Workhorse &amp; Devil's Advocate
+  </footer>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
